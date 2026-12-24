@@ -191,6 +191,35 @@ app.post('/comments', (req, res) => {
   });
 });
 
+// Plant identification — keeps the Plant.id key on the server
+app.post('/api/identify', express.raw({ type: 'image/*', limit: '20mb' }), async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    return res.status(400).json({ message: 'Please upload an image' });
+  }
+  if (!process.env.PLANT_ID_API_KEY) {
+    return res.status(500).json({ message: 'PLANT_ID_API_KEY missing in .env' });
+  }
+
+  try {
+    const form = new FormData();
+    form.append('image', new Blob([req.body], { type: req.headers['content-type'] }), 'plant');
+    const r = await fetch('https://api.plant.id/v2/identify', {
+      method: 'POST',
+      headers: { 'Api-Key': process.env.PLANT_ID_API_KEY },
+      body: form,
+    });
+    const text = await r.text();
+    if (!r.ok) {
+      console.error('Plant.id error:', r.status, text);
+      return res.status(502).json({ message: `Plant.id returned ${r.status}` });
+    }
+    res.json(JSON.parse(text));
+  } catch (e) {
+    console.error('Plant.id request failed:', e.message);
+    res.status(502).json({ message: 'Could not reach Plant.id' });
+  }
+});
+
 // AI helper — used by Voice Assistant and Control Methods
 app.post('/api/ai', async (req, res) => {
   const { system, prompt, maxTokens } = req.body;

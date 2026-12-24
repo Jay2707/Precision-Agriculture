@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API_URL } from '../api';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import bgImage from '../assets/bg-signup.jpg';
@@ -13,7 +14,7 @@ export default function SignUp() {
     e.preventDefault();
 
     try {
-      const response = await axios.post('http://localhost:5000/signup', {
+      const response = await axios.post(`${API_URL}/signup`, {
         email,
         password,
         username

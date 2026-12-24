@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_URL } from '../api';
 import bgImage from '../assets/bg-welcome.jpg';
 // Types
 interface Comment {
@@ -35,7 +36,7 @@ function Community() {
     setLoading(true);
     setError('');
     try {
-      const res = await axios.get('http://localhost:5000/posts');
+      const res = await axios.get(`${API_URL}/posts`);
       setPosts(res.data.posts || []);
     } catch (err) {
       setError('Failed to load posts.');
@@ -48,7 +49,7 @@ function Community() {
   const handleCreatePost = async () => {
     if (!caption.trim()) return alert('Caption cannot be empty!');
     try {
-      await axios.post('http://localhost:5000/posts', {
+      await axios.post(`${API_URL}/posts`, {
         user_id: userId,
         caption: caption.slice(0, 200),
         image,
@@ -66,7 +67,7 @@ function Community() {
     if (!comment) return;
 
     try {
-      await axios.post('http://localhost:5000/comments', {
+      await axios.post(`${API_URL}/comments`, {
         post_id: postId,
         user_id: userId,
         comment: comment.slice(0, 150),

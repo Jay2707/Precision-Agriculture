@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { API_URL } from '../api';
 import bgImage from '../assets/bg-signin.jpg';
 function SignIn() {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ function SignIn() {
     e.preventDefault();
 
     try {
-      const res = await fetch('http://localhost:5000/signin', {
+      const res = await fetch(`${API_URL}/signin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
