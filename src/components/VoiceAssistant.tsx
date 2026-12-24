@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Mic, MicOff, MessageSquare } from 'lucide-react';
 import type { QueryResponse, VoiceAssistantState } from '../types';
 import MenuBar from './MenuBar';
+import { API_URL } from '../api';
 import { motion } from "framer-motion";
 declare global {
   interface Window {
@@ -68,7 +69,7 @@ export function VoiceAssistant() {
     setState((prev) => ({ ...prev, isProcessing: true }));
 
     try {
-      const response = await fetch('http://localhost:5000/api/ai', {
+      const response = await fetch(`${API_URL}/api/ai`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -75,7 +75,10 @@ See `.env.example` for the full list. You will need:
 - MySQL connection details
 - A Gmail address + [App Password](https://myaccount.google.com/apppasswords) for the welcome email
 - An OpenWeatherMap API key (free tier) for the data visualizer
-- A Plant.id API key (free tier) for image-based disease identification
+- A Plant.id API key (free tier) for image-based disease identification, set as `PLANT_ID_API_KEY`. The backend uses it, so it never reaches the browser
+- `VITE_API_URL`, the address of the backend. It defaults to `http://localhost:5000`; set it, and `CLIENT_ORIGIN` on the backend, when you deploy
+
+If your `.env` still has `VITE_PLANT_ID_API_KEY`, rename it to `PLANT_ID_API_KEY`.
 
 ## Notes on This Codebase
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Upload, Loader2 } from 'lucide-react';
 import type { Disease } from '../types';
+import { API_URL } from '../api';
 import { motion } from "framer-motion";
 export default function ImageAnalysis() {
   const [image, setImage] = useState<string | null>(null);
@@ -26,25 +27,17 @@ export default function ImageAnalysis() {
     setErrorMessage(null);
     setControlMethods({ natural: [], organic: [] });
 
-    const apiKey = import.meta.env.VITE_PLANT_ID_API_KEY || 'YOUR_PLANT_ID_API_KEY';
-    const formData = new FormData();
-    formData.append('image', file);
-
     try {
-      const response = await fetch('https://api.plant.id/v2/identify', {
+      const response = await fetch(`${API_URL}/api/identify`, {
         method: 'POST',
-        headers: {
-          'Api-Key': apiKey,
-        },
-        body: formData,
+        headers: { 'Content-Type': file.type },
+        body: file,
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const errorResponse = await response.text();
-        throw new Error(`Error analyzing image: ${errorResponse}`);
+        throw new Error(data.message || `Image service returned ${response.status}`);
       }
-
-      const data = await response.json();
       const firstSuggestion = data?.suggestions?.[0];
 
       const isValidPlant =
@@ -77,7 +70,7 @@ export default function ImageAnalysis() {
     const fetchControlMethodsFromHF = async (plantName: string) => {
     const prompt = `For common diseases and pests of the plant "${plantName}", give exactly 5 NATURAL control methods (cultural, biological and physical practices such as crop rotation, pruning, beneficial insects, spacing) and exactly 5 ORGANIC control methods (organic-approved products such as neem oil, copper or sulfur sprays, Bacillus subtilis, compost tea). Both lists must be filled and different from each other. Reply ONLY with JSON in this exact format: {"natural": ["...", "...", "...", "...", "..."], "organic": ["...", "...", "...", "...", "..."]}`;
     try {
-      const response = await fetch('http://localhost:5000/api/ai', {
+      const response = await fetch(`${API_URL}/api/ai`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
